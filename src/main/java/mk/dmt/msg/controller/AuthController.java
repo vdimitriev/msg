@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -75,8 +76,7 @@ public class AuthController {
             User user = userService.createOrUpdateUser(
                     userInfo.getGoogleId(),
                     userInfo.getEmail(),
-                    userInfo.getName(),
-                    userInfo.getPictureUrl()
+                    userInfo.getName()
             );
 
             // Generate our JWT token
@@ -106,7 +106,7 @@ public class AuthController {
      * }
      */
     @PostMapping("/google/dev")
-    public ResponseEntity<?> authenticateWithGoogleDev(@RequestBody Map<String, String> request) {
+    public ResponseEntity<?> authenticateWithGoogleDev(@RequestBody Map<String, String> request) throws ExecutionException, InterruptedException {
         if (!devMode) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Development endpoint disabled. Use /api/auth/google with a valid Google ID token."));
@@ -115,10 +115,9 @@ public class AuthController {
         String googleId = request.get("googleId");
         String email = request.get("email");
         String name = request.get("name");
-        String pictureUrl = request.get("pictureUrl");
 
         // Create or update user (NO VERIFICATION - testing only!)
-        User user = userService.createOrUpdateUser(googleId, email, name, pictureUrl);
+        User user = userService.createOrUpdateUser(googleId, email, name);
 
         // Generate JWT token
         String token = jwtTokenProvider.generateToken(user.getEmail(), user.getId());
@@ -132,15 +131,15 @@ public class AuthController {
      * It's provided here as a reference for production implementation.
      */
     @GetMapping("/login/oauth2/code/google")
-    public ResponseEntity<AuthResponse> handleGoogleCallback(OAuth2AuthenticationToken authentication) {
+    public ResponseEntity<AuthResponse> handleGoogleCallback(OAuth2AuthenticationToken authentication) throws ExecutionException, InterruptedException {
         OAuth2User oAuth2User = authentication.getPrincipal();
 
+        assert oAuth2User != null;
         String googleId = oAuth2User.getAttribute("sub");
         String email = oAuth2User.getAttribute("email");
         String name = oAuth2User.getAttribute("name");
-        String pictureUrl = oAuth2User.getAttribute("picture");
 
-        User user = userService.createOrUpdateUser(googleId, email, name, pictureUrl);
+        User user = userService.createOrUpdateUser(googleId, email, name);
         String token = jwtTokenProvider.generateToken(user.getEmail(), user.getId());
 
         AuthResponse response = new AuthResponse(token, user.getEmail(), user.getName());

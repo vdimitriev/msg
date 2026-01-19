@@ -8,18 +8,14 @@ import java.util.Collections;
 
 public class UserPrincipal implements UserDetails {
 
-    private final Long id;
+    private final String id;
     private final String email;
     private final String name;
 
-    public UserPrincipal(Long id, String email, String name) {
+    public UserPrincipal(String id, String email, String name) {
         this.id = id;
         this.email = email;
         this.name = name;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public String getName() {
@@ -59,5 +55,9 @@ public class UserPrincipal implements UserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public String getId() {
+        return id;
     }
 }

@@ -35,10 +35,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (StringUtils.hasText(jwt) && tokenProvider.validateToken(jwt)) {
                 String email = tokenProvider.getEmailFromToken(jwt);
-                Long userId = tokenProvider.getUserIdFromToken(jwt);
-
+                String userId = tokenProvider.getUserIdFromToken(jwt);
                 User user = userRepository.findById(userId).orElse(null);
-
                 if (user != null && user.getEmail().equals(email)) {
                     UserPrincipal userPrincipal = new UserPrincipal(user.getId(), user.getEmail(), user.getName());
                     UsernamePasswordAuthenticationToken authentication =

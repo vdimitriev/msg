@@ -1,21 +1,22 @@
 package mk.dmt.msg.dto;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 public class PostResponse {
 
-    private Long id;
+    private String id;
     private String title;
     private String content;
     private AuthorResponse author;
-    private Instant createdAt;
-    private Instant updatedAt;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public PostResponse() {
     }
 
-    public PostResponse(Long id, String title, String content, AuthorResponse author,
-                       Instant createdAt, Instant updatedAt) {
+    public PostResponse(String id, String title, String content, AuthorResponse author,
+                        LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.title = title;
         this.content = content;
@@ -24,11 +25,11 @@ public class PostResponse {
         this.updatedAt = updatedAt;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -56,19 +57,19 @@ public class PostResponse {
         this.author = author;
     }
 
-    public Instant getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Instant createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
-    public Instant getUpdatedAt() {
+    public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdatedAt(Instant updatedAt) {
+    public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 }

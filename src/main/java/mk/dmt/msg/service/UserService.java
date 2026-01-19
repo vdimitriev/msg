@@ -3,9 +3,9 @@ package mk.dmt.msg.service;
 import mk.dmt.msg.entity.User;
 import mk.dmt.msg.repository.UserRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 
 @Service
 public class UserService {
@@ -16,22 +16,20 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public Optional<User> findByEmail(String email) {
+    public Optional<User> findByEmail(String email) throws ExecutionException, InterruptedException {
         return userRepository.findByEmail(email);
     }
 
-    public Optional<User> findByGoogleId(String googleId) {
+    public Optional<User> findByGoogleId(String googleId) throws ExecutionException, InterruptedException {
         return userRepository.findByGoogleId(googleId);
     }
 
-    public Optional<User> findById(Long id) {
+    public Optional<User> findById(String id) throws ExecutionException, InterruptedException {
         return userRepository.findById(id);
     }
 
-    @Transactional
-    public User createOrUpdateUser(String googleId, String email, String name, String pictureUrl) {
+    public User createOrUpdateUser(String googleId, String email, String name) throws ExecutionException, InterruptedException {
         Optional<User> existingUser = userRepository.findByGoogleId(googleId);
-
         if (existingUser.isPresent()) {
             User user = existingUser.get();
             user.setEmail(email);

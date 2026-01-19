@@ -10,9 +10,9 @@ import mk.dmt.msg.exception.ResourceNotFoundException;
 import mk.dmt.msg.exception.UnauthorizedException;
 import mk.dmt.msg.repository.PostRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,51 +20,53 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final UserService userService;
+    private final PubSubService pubSubService;
 
-    public PostService(PostRepository postRepository, UserService userService) {
+    public PostService(PostRepository postRepository, UserService userService, PubSubService pubSubService) {
         this.postRepository = postRepository;
         this.userService = userService;
+        this.pubSubService = pubSubService;
     }
 
-    public List<PostResponse> getAllPosts() {
+    public List<PostResponse> getAllPosts() throws ExecutionException, InterruptedException {
         return postRepository.findAllByOrderByCreatedAtDesc().stream()
                 .map(this::mapToPostResponse)
                 .collect(Collectors.toList());
     }
 
-    public PostResponse getPostById(Long id) {
+    public PostResponse getPostById(String id) throws ExecutionException, InterruptedException {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
         return mapToPostResponse(post);
     }
 
-    public List<PostResponse> getPostsByAuthor(Long authorId) {
+    public List<PostResponse> getPostsByAuthor(String authorId) throws ExecutionException, InterruptedException {
         return postRepository.findByAuthorIdOrderByCreatedAtDesc(authorId).stream()
                 .map(this::mapToPostResponse)
                 .collect(Collectors.toList());
     }
 
-    @Transactional
-    public PostResponse createPost(CreatePostRequest request, Long userId) {
+    public PostResponse createPost(CreatePostRequest request, String userId) throws Exception {
         User author = userService.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
         Post post = new Post();
         post.setTitle(request.getTitle());
         post.setContent(request.getContent());
-        post.setAuthor(author);
+        post.setAuthorId(author.getId());
         post.setAuthorName(author.getName());
+        post.setAuthorEmail(author.getEmail());
 
         Post savedPost = postRepository.save(post);
+        pubSubService.publishPost(savedPost);
         return mapToPostResponse(savedPost);
     }
 
-    @Transactional
-    public PostResponse updatePost(Long id, UpdatePostRequest request, Long userId) {
+    public PostResponse updatePost(String id, UpdatePostRequest request, String userId) throws ExecutionException, InterruptedException {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
 
-        if (!post.getAuthor().getId().equals(userId)) {
+        if (!post.getAuthorId().equals(userId)) {
             throw new UnauthorizedException("You are not authorized to update this post");
         }
 
@@ -75,12 +77,11 @@ public class PostService {
         return mapToPostResponse(updatedPost);
     }
 
-    @Transactional
-    public void deletePost(Long id, Long userId) {
+    public void deletePost(String id, String userId) throws ExecutionException, InterruptedException {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
 
-        if (!post.getAuthor().getId().equals(userId)) {
+        if (!post.getAuthorId().equals(userId)) {
             throw new UnauthorizedException("You are not authorized to delete this post");
         }
 
@@ -89,9 +90,9 @@ public class PostService {
 
     private PostResponse mapToPostResponse(Post post) {
         AuthorResponse author = new AuthorResponse(
-                post.getAuthor().getId(),
-                post.getAuthor().getName(),
-                post.getAuthor().getEmail()
+                post.getAuthorId(),
+                post.getAuthorName(),
+                post.getAuthorEmail()
         );
 
         return new PostResponse(
