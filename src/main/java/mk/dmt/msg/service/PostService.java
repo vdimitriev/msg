@@ -99,9 +99,7 @@ public class PostService {
                 post.getId(),
                 post.getTitle(),
                 post.getContent(),
-                author,
-                post.getCreatedAt(),
-                post.getUpdatedAt()
+                author
         );
     }
 }

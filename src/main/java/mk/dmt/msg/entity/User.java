@@ -1,6 +1,7 @@
 package mk.dmt.msg.entity;
 
-import java.time.LocalDateTime;
+import com.google.cloud.Timestamp;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,9 +15,14 @@ public class User {
 
     private String googleId;
 
-    private LocalDateTime createdAt;
+    private Timestamp createdAt;
 
     private List<Post> posts = new ArrayList<>();
+
+    public User() {
+        this.createdAt = Timestamp.now();
+    }
+
 
     public String getId() {
         return id;
@@ -50,11 +56,11 @@ public class User {
         this.googleId = googleId;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public Timestamp getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
+    public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
     }
 

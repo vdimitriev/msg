@@ -19,22 +19,14 @@ public class PubSubConfig {
     @Value("${google.cloud.project-id}")
     private String projectId;
 
-    @Value("${google.cloud.credentials.location}")
-    private String credentialsLocation;
-
     @Value("${google.cloud.pubsub.topic-id}")
     private String topicId;
 
     @Bean
     public Publisher publisher() throws IOException {
-        Resource resource = new ClassPathResource(credentialsLocation.replace("classpath:", ""));
-        GoogleCredentials credentials = GoogleCredentials.fromStream(resource.getInputStream());
-        CredentialsProvider credentialsProvider = FixedCredentialsProvider.create(credentials);
-
         TopicName topicName = TopicName.of(projectId, topicId);
 
         return Publisher.newBuilder(topicName)
-                .setCredentialsProvider(credentialsProvider)
                 .build();
     }
 }

@@ -1,5 +1,7 @@
 package mk.dmt.msg.dto;
 
+import com.google.cloud.Timestamp;
+
 import java.time.Instant;
 import java.time.LocalDateTime;
 
@@ -9,20 +11,15 @@ public class PostResponse {
     private String title;
     private String content;
     private AuthorResponse author;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
     public PostResponse() {
     }
 
-    public PostResponse(String id, String title, String content, AuthorResponse author,
-                        LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public PostResponse(String id, String title, String content, AuthorResponse author) {
         this.id = id;
         this.title = title;
         this.content = content;
         this.author = author;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
     }
 
     public String getId() {
@@ -57,19 +54,4 @@ public class PostResponse {
         this.author = author;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
 }

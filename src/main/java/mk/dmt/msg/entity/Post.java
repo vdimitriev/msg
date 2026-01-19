@@ -1,5 +1,7 @@
 package mk.dmt.msg.entity;
 
+import com.google.cloud.Timestamp;
+
 import java.time.LocalDateTime;
 
 public class Post {
@@ -10,8 +12,13 @@ public class Post {
     private String authorId;
     private String authorName;
     private String authorEmail;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private Timestamp createdAt;
+    private Timestamp updatedAt;
+
+    public Post() {
+        this.createdAt = Timestamp.now();
+        this.updatedAt = Timestamp.now();
+    }
 
     public String getId() {
         return id;
@@ -53,19 +60,19 @@ public class Post {
         this.authorName = authorName;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public Timestamp getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
+    public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
     }
 
-    public LocalDateTime getUpdatedAt() {
+    public Timestamp getUpdatedAt() {
         return updatedAt;
     }
 
-    public void setUpdatedAt(LocalDateTime updatedAt) {
+    public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
     }
 

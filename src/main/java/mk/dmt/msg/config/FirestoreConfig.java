@@ -20,20 +20,12 @@ public class FirestoreConfig {
     @Value("${google.cloud.firestore.database-id:(default)}")
     private String databaseId;
 
-    @Value("${google.cloud.credentials.location}")
-    private String credentialsLocation;
-
     @Bean
-    public Firestore firestore() throws IOException {
-        Resource resource = new ClassPathResource(credentialsLocation.replace("classpath:", ""));
-        GoogleCredentials credentials = GoogleCredentials.fromStream(resource.getInputStream());
-
+    public Firestore firestore() {
         FirestoreOptions options = FirestoreOptions.newBuilder()
-                .setCredentials(credentials)
                 .setProjectId(projectId)
                 .setDatabaseId(databaseId)
                 .build();
-
         return options.getService();
     }
 }
