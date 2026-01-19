@@ -53,6 +53,7 @@ public class PostService {
         post.setTitle(request.getTitle());
         post.setContent(request.getContent());
         post.setAuthor(author);
+        post.setAuthorName(author.getName());
 
         Post savedPost = postRepository.save(post);
         return mapToPostResponse(savedPost);
@@ -90,8 +91,7 @@ public class PostService {
         AuthorResponse author = new AuthorResponse(
                 post.getAuthor().getId(),
                 post.getAuthor().getName(),
-                post.getAuthor().getEmail(),
-                post.getAuthor().getPictureUrl()
+                post.getAuthor().getEmail()
         );
 
         return new PostResponse(

@@ -36,14 +36,12 @@ public class UserService {
             User user = existingUser.get();
             user.setEmail(email);
             user.setName(name);
-            user.setPictureUrl(pictureUrl);
             return userRepository.save(user);
         } else {
             User newUser = new User();
             newUser.setGoogleId(googleId);
             newUser.setEmail(email);
             newUser.setName(name);
-            newUser.setPictureUrl(pictureUrl);
             return userRepository.save(newUser);
         }
     }
